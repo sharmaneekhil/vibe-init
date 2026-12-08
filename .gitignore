@@ -1,0 +1,38 @@
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*credentials*.json
+*secrets*.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Dependencies & build artifacts
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+dist/
+build/
+
+# Root-level test outputs if vibe-init is tested inside this repo
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+/.mcp.json
+/opencode.json
+/.agents/
+/.claude/
+/.gemini/
+/.cursor/
+/.opencode/

@@ -4,19 +4,21 @@ One skill to set up **Next.js (latest + Tailwind v4)** or **Astro** projects so 
 
 ---
 
-## Install Once (Global)
+## How to Use (Project-Based)
 
-Run this once on your computer so every new project can use `vibe-init`:
-
-```bash
-npx skills add sharmaneekhil/vibe-init -g
-```
-
-## Or Paste This Link in Any New Project
+### Option 1: Paste the GitHub Link in Any New Project
 
 Copy and paste this into your AI tool when you start a new web app:
 
 > Use `https://github.com/sharmaneekhil/vibe-init` (`SKILL.md`) to set up this project.
+
+### Option 2: Install Into Your Project via Terminal
+
+Run this inside your project folder:
+
+```bash
+npx skills add sharmaneekhil/vibe-init
+```
 
 ---
 

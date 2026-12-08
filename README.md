@@ -33,6 +33,7 @@ When you run `vibe-init`, it asks you **4 quick questions**:
 
 Then it automatically sets up:
 
+- **Fresh Project (if no `package.json`):** Scaffolds a new **Next.js (latest + Tailwind v4)** or **Astro** app automatically so `npm run dev` works right away (skips if `package.json` already exists).
 - **Latest Skills (`npx skills add`):**
   - `heydamir/unslop` — clean, custom-looking UI (no generic AI slop)
   - `DietrichGebert/ponytail` — simple, clean code without over-engineering

@@ -34,7 +34,9 @@ Ask the user these 4 questions first (wait for answers before running changes).
 ### Mode A: Terminal / IDE Agent (Antigravity, Claude Code, Gemini CLI, Cursor, OpenCode)
 
 Run [scripts/install.sh](./scripts/install.sh) from the project root with the
-user's choices. For example:
+user's choices (if `package.json` is missing, it automatically scaffolds a
+fresh Next.js + Tailwind v4 or Astro project; if `package.json` already exists,
+it skips scaffolding). For example:
 
 ```bash
 bash <skill-dir>/scripts/install.sh \

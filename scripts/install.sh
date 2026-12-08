@@ -15,6 +15,7 @@ UI_KIT="none"
 ENABLE_NEXT_DEVTOOLS=false
 ENABLE_PLAYWRIGHT=false
 SKIP_SKILLS=false
+SKIP_SCAFFOLD=false
 DRY_RUN=false
 
 usage() {
@@ -29,6 +30,7 @@ Options:
   --next-devtools          Add next-devtools-mcp (Next.js only)
   --playwright             Add @playwright/mcp browser verification server
   --skip-skills            Skip running npx skills add / uv graphify install
+  --skip-scaffold          Skip auto-scaffolding when package.json is missing
   --dry-run                Print planned actions without writing files
   -h, --help               Show this help message
 EOF
@@ -58,6 +60,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --skip-skills)
       SKIP_SKILLS=true
+      shift
+      ;;
+    --skip-scaffold)
+      SKIP_SCAFFOLD=true
       shift
       ;;
     --dry-run)
@@ -108,6 +114,45 @@ fi
 
 log() {
   echo "[vibe-init] $*"
+}
+
+scaffold_if_missing() {
+  if [[ -f "$TARGET_DIR/package.json" ]]; then
+    log "Found existing package.json — skipping app scaffold."
+    return
+  fi
+
+  if [[ "$SKIP_SCAFFOLD" == true ]]; then
+    log "Skipping app scaffold (--skip-scaffold)."
+    return
+  fi
+
+  local raw_name app_slug tmp_dir
+  raw_name="$(basename "$TARGET_DIR")"
+  app_slug="$(printf '%s' "$raw_name" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g; s/^-*//; s/-*$//')"
+  if [[ -z "$app_slug" ]]; then
+    app_slug="vibe-app"
+  fi
+
+  if [[ "$DRY_RUN" == true ]]; then
+    log "[dry-run] No package.json found — would scaffold $STACK app ($app_slug) into $TARGET_DIR"
+    return
+  fi
+
+  tmp_dir="$(mktemp -d)"
+  log "No package.json found — scaffolding fresh $STACK project ($app_slug)..."
+
+  if [[ "$STACK" == "nextjs" ]]; then
+    npx --yes create-next-app@latest "$tmp_dir/$app_slug" --yes
+  else
+    npm create astro@latest "$tmp_dir/$app_slug" -- --template minimal --yes --install --no-git --skip-houston
+    (cd "$tmp_dir/$app_slug" && npx --yes astro add tailwind --yes) || log "Note: could not auto-add Tailwind in Astro; install @tailwindcss/vite manually if needed."
+  fi
+
+  tar -C "$tmp_dir/$app_slug" -cf - . | tar -C "$TARGET_DIR" -xf -
+  rm -rf "$tmp_dir"
+  IFS='|' read -r PM DEV_CMD BUILD_CMD <<< "$(detect_pm)"
+  log "Scaffolded $STACK project into $TARGET_DIR"
 }
 
 ensure_gitignore() {
@@ -413,6 +458,7 @@ EOF
 }
 
 log "Bootstrapping $STACK project in $TARGET_DIR (tools: $TOOLS, pm: $PM)"
+scaffold_if_missing
 ensure_gitignore
 render_agents_md
 if has_tool "claude"; then
